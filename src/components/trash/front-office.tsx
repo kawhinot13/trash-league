@@ -29,6 +29,7 @@ function Head({ pid, size = 36 }: { pid: string; size?: number }) {
     <Image
       src={local ? `/players/${pid}.jpg` : `https://sleepercdn.com/content/nba/players/${pid}.jpg`}
       alt=""
+      unoptimized={!local}
       width={size}
       height={size}
       onError={() => setOk(false)}

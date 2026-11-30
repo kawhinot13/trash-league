@@ -93,7 +93,8 @@ export function BrandProvider({ config, children }: { config: BrandConfig; child
 export function MgrPhoto({ id, alt = "", ...rest }: Omit<ImageProps, "src" | "alt"> & { id: string; alt?: string }) {
   const brand = useBrand();
   const src = brand.avatar(id);
-  if (src) return <Image src={src} alt={alt} {...rest} />;
+  // Remote photos (Sleeper's CDN, already small) skip Vercel's image resizer: its free monthly allowance is small.
+  if (src) return <Image src={src} alt={alt} unoptimized={src.startsWith("http") || rest.unoptimized} {...rest} />;
   const size = Number(rest.width) || 40;
   return (
     <span
@@ -126,7 +127,8 @@ export function PlayerPhoto({
   if (brand.headshots === "badge")
     return <PlayerBadge pid={pid} name={name} pos={pos} size={Number(rest.width) || undefined} fill={!!rest.fill} className={rest.className} />;
   if (fallback !== undefined) return <>{fallback}</>;
-  return <Image src={brand.headshot(pid)} alt={alt} {...rest} />;
+  const src = brand.headshot(pid);
+  return <Image src={src} alt={alt} unoptimized={src.startsWith("http") || rest.unoptimized} {...rest} />;
 }
 
 /**
@@ -136,7 +138,7 @@ export function PlayerPhoto({
 export function LivePlayerPhoto({ pid, name, pos, ...rest }: Omit<ImageProps, "src" | "alt"> & { pid: string; name?: string; pos?: string }) {
   if (useBrand().headshots === "badge")
     return <PlayerBadge pid={pid} name={name} pos={pos} size={Number(rest.width) || undefined} fill={!!rest.fill} className={String(rest.className ?? "")} />;
-  return <Image src={`https://sleepercdn.com/content/nba/players/${pid}.jpg`} alt="" {...rest} />;
+  return <Image src={`https://sleepercdn.com/content/nba/players/${pid}.jpg`} alt="" unoptimized {...rest} />;
 }
 
 /**

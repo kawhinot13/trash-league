@@ -673,3 +673,5 @@ URLs in here. Add an entry whenever a choice would surprise someone reading the 
 - Rejected: paid Neon plan (owner's call; costs money), websockets/realtime (more always-on load).
 - Deploys no longer need the database: the build pings it and skips pre-building the example league if it's down
   (the 2026-11-28 deploy failed only because Neon was down).
+- Sleeper CDN photos skip Vercel's image resizer (`unoptimized`): the free plan's monthly transformations are few and
+  every player x size counts; Sleeper's images are already small.

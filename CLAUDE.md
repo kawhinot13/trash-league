@@ -139,6 +139,8 @@ Head-to-head data is from Sleeper's weekly scores and is unreliable: always labe
   plus on hide); in-season catch-up regrades at most every 2 hours per league (`CATCH_UP_MS`). Never add a timer that
   hits the database without it. The build only pre-builds the example league if the database answers
   (`l/[leagueId]/layout.tsx` pings it, 8 s); otherwise it uses a stand-in id so a database outage never fails a deploy.
+  Vercel's free plan has a small monthly image-resizing allowance: remote photos (Sleeper CDN headshots and
+  avatars) are `unoptimized` (served straight from Sleeper, already small); only local files go through next/image.
 - Sleeper calls: always through `sleeper()` in `sleeper.ts`. It goes through `throttle.ts` (500 calls/min shared across
   instances via Postgres, 8/s per instance, shared backoff on 429). The player list (daily) and box-score weeks are
   cached in `sleeper_cache` (`sleeper-cache.ts`). Never call Sleeper with raw `fetch`.

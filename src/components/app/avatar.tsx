@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export function Avatar({ src, name, size = 32 }: { src: string | null; name: string; size?: number }) {
   return src ? (
-    <Image src={src} alt="" width={size} height={size} className="shrink-0 rounded-full bg-[var(--bin-3)]" style={{ width: size, height: size }} />
+    <Image src={src} alt="" unoptimized width={size} height={size} className="shrink-0 rounded-full bg-[var(--bin-3)]" style={{ width: size, height: size }} />
   ) : (
     <span
       aria-hidden
