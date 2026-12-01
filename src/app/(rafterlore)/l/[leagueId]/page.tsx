@@ -27,6 +27,8 @@ import { trashle } from "@/lib/core/trashle";
 import type { Dataset } from "@/lib/core/types";
 import { SPORT } from "@/lib/core/sport";
 import { HOLIDAY } from "@/lib/holiday";
+import { adventGifts } from "@/lib/core/advent";
+import { AdventCalendar } from "@/components/trash/advent";
 import { lineupTerms } from "@/lib/core/lineup-terms";
 
 /** Tab title from Sleeper's public league name (cached; no database or rate limit involved). */
@@ -159,6 +161,7 @@ function Home({ p }: { p: LeaguePage }) {
   const court = d ? tradeCourt(d) : null;
   return (
     <main id="top" className="overflow-x-clip">
+      {d ? <AdventCalendar gifts={adventGifts(d, lineupTerms(p.brand.lineup).starts(1).replace(/^1 /, ""))} holiday={HOLIDAY} /> : null}
       <Hero
         title={view.name}
         week={null}

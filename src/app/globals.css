@@ -487,3 +487,29 @@ body {
 .dd-holo { background-size: 250% 100% !important; animation: dd-holo 3.2s linear infinite; }
 @keyframes dd-holo { to { background-position: 250% 0; } }
 @media (prefers-reduced-motion: reduce) { .dd-holo { animation: none; } }
+
+/* Advent calendar: today's door glows, the gift button wiggles while doors wait, snow drifts behind. */
+.advent-today { animation: advent-glow 1.8s ease-in-out infinite; }
+@keyframes advent-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(233, 196, 106, 0.55), 0 0 18px rgba(233, 196, 106, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(233, 196, 106, 0), 0 0 34px rgba(233, 196, 106, 0.6); }
+}
+.advent-wiggle { animation: advent-wiggle 2.6s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes advent-wiggle {
+  0%, 70%, 100% { transform: rotate(0); }
+  75% { transform: rotate(-14deg); }
+  80% { transform: rotate(12deg); }
+  85% { transform: rotate(-8deg); }
+  90% { transform: rotate(5deg); }
+}
+.advent-flake { animation: advent-fall linear infinite; }
+@keyframes advent-fall {
+  from { transform: translate3d(0, -20px, 0); }
+  to { transform: translate3d(30px, 105vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .advent-today, .advent-wiggle, .advent-flake { animation: none; }
+}
+.advent-bauble { animation: advent-twinkle 2.4s ease-in-out infinite; }
+@keyframes advent-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .advent-bauble { animation: none; } }

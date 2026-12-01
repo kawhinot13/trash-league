@@ -68,6 +68,15 @@ Head-to-head data is from Sleeper's weekly scores and is unreliable: always labe
   phones) with that square's right answers, most named first, and their rarity; no long answer list under the game.
   Today's (2026-11-21) Starting Nine scores were re-posted once with the new spread (`REPOSTS` in game-resets.ts empties
   the day's board once; Leaderboard `postAs="v2"` makes each browser post again, answers kept). Never call it Immaculate Grid or copy its look.
+- Advent calendar (Rafterlore league home, December; owner's call 2026-12-01: "a good mix, not just league history"):
+  `core/advent.ts` (`adventGifts`, pure, tests/advent.test.ts) + `components/trash/advent.tsx`. Opens by itself once a
+  day Dec 1-25 per browser (`advent:seen`), gift button bottom right all December (`openUpTo`: doors 1..date, ET).
+  24 doors in a shuffled wall, ornament tree fills as doors open (star lights at 24). Mix (`plan`): mini-games (catch
+  ornaments/snowballs/presents/stars, dodge coal; best per day in the browser), holiday + NBA (or NFL) trivia (settled
+  facts only), fortune cookies (some name a manager), ugly sweater per team, Secret Santa draw (seeded circle, nobody
+  draws themselves) and 7 league moments (heist, bench crime, champions, draft bust, ride or die, franchise player,
+  Christmas Eve MVP) with GSAP reveals (slot, stamp, flip, scratch-off, unwrap, globe, burst, count-up). Every door
+  swings open on its hinge first. State in the browser only (no database).
 - Daily-game leaderboards live in Redis via `/api/scores` (env `KV_REST_API_URL` + `KV_REST_API_TOKEN`, or the `UPSTASH_REDIS_REST_*` pair). Without them the boards stay hidden.
 
 ## Rafterlore (multi-league app: `/l`, `/privacy`, `/terms`; own domain rafterlore.com)

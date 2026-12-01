@@ -675,3 +675,8 @@ URLs in here. Add an entry whenever a choice would surprise someone reading the 
   (the 2026-11-28 deploy failed only because Neon was down).
 - Sleeper CDN photos skip Vercel's image resizer (`unoptimized`): the free plan's monthly transformations are few and
   every player x size counts; Sleeper's images are already small.
+
+## 2026-12-01: Advent calendar (Rafterlore)
+- Pops up once a day in December; 24 doors. First draft was all league history; owner: boring, wants a mix of new things.
+  Now mostly games, trivia, fortunes, a sweater and Secret Santa, with 7 league moments. Browser-only state, so no
+  database cost. Rejected: real prizes / Bushy Bucks (would need server writes; play money stays in the market).
