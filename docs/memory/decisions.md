@@ -680,3 +680,5 @@ URLs in here. Add an entry whenever a choice would surprise someone reading the 
 - Pops up once a day in December; 24 doors. First draft was all league history; owner: boring, wants a mix of new things.
   Now mostly games, trivia, fortunes, a sweater and Secret Santa, with 7 league moments. Browser-only state, so no
   database cost. Rejected: real prizes / Bushy Bucks (would need server writes; play money stays in the market).
+- Advent v2 (same day): owner found the calendar plain and day 1's catch game weak. New wrapped-paper wall, day 1 = snowball
+  fight with the league's managers; everyone reset by moving storage to `advent2:*`.

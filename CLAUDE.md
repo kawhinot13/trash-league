@@ -77,6 +77,11 @@ Head-to-head data is from Sleeper's weekly scores and is unreliable: always labe
   draws themselves) and 7 league moments (heist, bench crime, champions, draft bust, ride or die, franchise player,
   Christmas Eve MVP) with GSAP reveals (slot, stamp, flip, scratch-off, unwrap, globe, burst, count-up). Every door
   swings open on its hinge first. State in the browser only (no database).
+  Look (owner's call 2026-12-01, v2): a wooden frame with string lights, doors wrapped in different papers (`PAPER`)
+  with gold foil number tags and ribbons, mixed sizes (`SPAN`) in a gap-free order (`ORDER`, found by simulating the
+  4-column dense grid; re-check if spans change); opened doors swing ajar. Day 1 and 23 are a Snowball fight
+  (`SnowFight`: the league's managers pop up from six snow forts, Santa costs 3). Storage keys are `advent2:*`
+  (everyone was reset once on 2026-12-01); bump the prefix again to reset everyone.
 - Daily-game leaderboards live in Redis via `/api/scores` (env `KV_REST_API_URL` + `KV_REST_API_TOKEN`, or the `UPSTASH_REDIS_REST_*` pair). Without them the boards stay hidden.
 
 ## Rafterlore (multi-league app: `/l`, `/privacy`, `/terms`; own domain rafterlore.com)

@@ -513,3 +513,9 @@ body {
 .advent-bauble { animation: advent-twinkle 2.4s ease-in-out infinite; }
 @keyframes advent-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .advent-bauble { animation: none; } }
+.advent-bulb { box-shadow: 0 0 10px currentColor; animation: advent-twinkle 1.6s ease-in-out infinite; }
+.advent-splat { animation: advent-splat 0.38s ease-out forwards; }
+@keyframes advent-splat { from { transform: translateX(-50%) scale(0.2); opacity: 1; } to { transform: translateX(-50%) scale(1.6); opacity: 0; } }
+.advent-float { animation: advent-float 0.8s ease-out forwards; }
+@keyframes advent-float { from { transform: translateY(10px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-18px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .advent-bulb, .advent-splat, .advent-float { animation: none; } }

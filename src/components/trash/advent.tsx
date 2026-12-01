@@ -15,7 +15,20 @@ import { MgrPhoto, PlayerPhoto, Src, useBrand } from "@/components/trash/brand";
 
 const todayET = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
 // Real advent calendars hide the numbers around the board.
-const ORDER = [7, 15, 2, 20, 11, 24, 4, 13, 18, 1, 9, 22, 16, 5, 12, 19, 3, 23, 8, 14, 21, 6, 17, 10];
+// Placed so the mixed door sizes fill the 4-column wall with no gaps (checked by simulating the grid).
+const ORDER = [11, 8, 17, 10, 1, 3, 4, 13, 18, 14, 5, 7, 2, 20, 24, 16, 9, 21, 23, 6, 15, 12, 22, 19];
+/** Door sizes, like a real calendar (4 columns: 24 doors + these spans fill 8 full rows). */
+const SPAN: Record<number, string> = { 24: "col-span-2 row-span-2", 1: "col-span-2", 12: "row-span-2", 18: "col-span-2", 6: "row-span-2", 9: "col-span-2" };
+/** Wrapping paper for the doors. */
+const PAPER = [
+  "repeating-linear-gradient(45deg,#b3261e 0 10px,#8e1b16 10px 20px)",
+  "radial-gradient(#e9c46a 2px,transparent 2.6px) 0 0/14px 14px,#0f4a30",
+  "repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 4px,transparent 4px 16px),repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 4px,transparent 4px 16px),#1f5c3f",
+  "radial-gradient(circle,#fff 1px,transparent 1.6px) 0 0/12px 12px,#13284a",
+  "repeating-linear-gradient(135deg,#f6f3ea 0 7px,#c62828 7px 14px)",
+  "linear-gradient(135deg,#c9962e,#f3d98b 45%,#b8842a)",
+  "radial-gradient(#f6f3ea 1.6px,transparent 2.2px) 0 0/10px 10px,#7a1f1f",
+];
 const GOLD = ["#e9c46a", "#f6f3ea", "#7fd49a", "#d64545"];
 const ICON: Record<Gift["reveal"], string> = { countup: "📈", slot: "🎰", stamp: "🗂", flip: "🃏", scratch: "🪙", unwrap: "🎁", globe: "🔮", burst: "🎆" };
 const KIND_ICON: Record<string, string> = { game: "🎮", trivia: "❓", fortune: "🥠", sweater: "🧶", santa: "🎅" };
@@ -36,7 +49,8 @@ export function AdventCalendar({ gifts, holiday }: { gifts: Gift[]; holiday: boo
   const [show, setShow] = useState(false);
   const [active, setActive] = useState<number | null>(null);
   const [opened, setOpened] = useState<number[]>([]);
-  const k = (s: string) => brand.key(`advent:${s}`);
+  // "advent2": everyone's calendar was reset once on 2026-12-01 (new look, new day-1 game).
+  const k = (s: string) => brand.key(`advent2:${s}`);
 
   useEffect(() => {
     const d = todayET();
@@ -167,55 +181,72 @@ function Wall({ gifts, upTo, opened, name, onPick, onClose }: { gifts: Gift[]; u
         </button>
       </div>
       <Tree opened={opened} />
-      <ol className="mt-4 grid grid-cols-4 gap-2 [perspective:900px] sm:grid-cols-6 sm:gap-3">
-        {ORDER.map((n) => {
-          const g = gifts[n - 1];
-          const open = opened.includes(n);
-          const can = n <= upTo;
-          const today = n === upTo && !open;
-          return (
-            <li key={n}>
-              <button
-                type="button"
-                onClick={(e) => (can ? onPick(n) : shake(e.currentTarget))}
-                aria-label={can ? `Day ${n}${open ? `: ${g.tag}` : ""}` : `Day ${n}, opens December ${n}`}
-                className={`advent-door group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-xl border text-left transition-[filter] duration-200 hover:brightness-110 ${
-                  open
-                    ? "border-[var(--gold)]/40 bg-[linear-gradient(160deg,#2b1d10,#140d07)]"
-                    : today
-                      ? "advent-today border-[var(--gold)] bg-[linear-gradient(160deg,#9b2c2c,#5a1414)]"
-                      : can
-                        ? "border-white/15 bg-[linear-gradient(160deg,#a16b3c,#6b4423)]"
-                        : "border-white/8 bg-[linear-gradient(160deg,#3a2a1c,#22180f)] opacity-70"
-                }`}
-              >
-                {/* panel grooves */}
-                <span aria-hidden className="pointer-events-none absolute inset-1.5 rounded-lg border border-black/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" />
-                <span className="font-display absolute top-1.5 left-2.5 text-2xl leading-none font-black text-[var(--paper)] drop-shadow sm:text-3xl">{n}</span>
-                {open ? (
-                  <span className="absolute inset-x-1.5 bottom-2 text-center">
-                    <span aria-hidden className="block text-2xl">
+      {/* The calendar: a wooden frame, wrapped doors of different sizes, string lights across the top. */}
+      <div className="relative mt-5 rounded-[26px] bg-[linear-gradient(160deg,#7a4d2a,#3b2412_60%,#2a180b)] p-2.5 shadow-[0_30px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.15)] sm:p-3.5">
+        <div aria-hidden className="pointer-events-none absolute inset-x-6 -top-2 z-10 flex justify-between">
+          {Array.from({ length: 11 }, (_, i) => (
+            <span key={i} className="advent-bulb block h-3.5 w-2.5 rounded-b-full rounded-t-[40%]" style={{ background: BAUBLE[i % 4], animationDelay: `${(i % 4) * 0.4}s` }} />
+          ))}
+        </div>
+        <ol className="grid grid-flow-dense auto-rows-[86px] grid-cols-4 gap-1.5 rounded-[18px] bg-[radial-gradient(120%_100%_at_50%_0%,#3a1010,#1a0606)] p-1.5 [perspective:900px] sm:auto-rows-[118px] sm:gap-2 sm:p-2">
+          {ORDER.map((n) => {
+            const g = gifts[n - 1];
+            const open = opened.includes(n);
+            const can = n <= upTo;
+            const today = can && !open;
+            const paper = PAPER[(n * 3 + Math.floor(n / 7)) % PAPER.length];
+            return (
+              <li key={n} className={SPAN[n] ?? ""}>
+                <button
+                  type="button"
+                  onClick={(e) => (can ? onPick(n) : shake(e.currentTarget))}
+                  aria-label={can ? `Day ${n}${open ? `: ${g.tag}` : ""}` : `Day ${n}, opens December ${n}`}
+                  className={`advent-door group relative size-full cursor-pointer rounded-[12px] text-left [transform-style:preserve-3d] ${today && n === upTo ? "advent-today z-[1]" : ""}`}
+                >
+                  {/* inside: what's waiting once it's open */}
+                  <span className={`absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-[12px] bg-[radial-gradient(circle_at_50%_55%,#ffd98a55,#3a1a08_60%,#140802)] text-center ${open ? "" : "opacity-0"}`}>
+                    <span aria-hidden className="text-3xl drop-shadow-[0_0_12px_rgba(255,217,138,0.8)]">
                       {iconOf(g)}
                     </span>
-                    <span className="block text-[10px] leading-tight font-semibold break-words text-[var(--gold)]">{g.tag}</span>
+                    <span className="mt-1 px-1 text-[10px] leading-tight font-bold break-words text-[var(--gold)]">{g.tag}</span>
                   </span>
-                ) : can ? (
-                  <span aria-hidden className="absolute right-2 bottom-2 size-2.5 rounded-full bg-[var(--gold)] shadow-[0_0_10px_var(--gold)]" />
-                ) : (
-                  <span aria-hidden className="absolute right-2 bottom-1.5 text-sm opacity-60">
-                    🔒
+                  {/* the wrapped door (swung ajar once opened) */}
+                  <span
+                    className={`absolute inset-0 origin-left overflow-hidden rounded-[12px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18),0_4px_10px_rgba(0,0,0,0.45)] transition-transform duration-500 [backface-visibility:hidden] ${can ? "" : "grayscale-[55%]"}`}
+                    style={{ background: paper, transform: open ? "rotateY(-68deg)" : undefined }}
+                  >
+                    {/* ribbon */}
+                    <span aria-hidden className="absolute inset-y-0 left-1/2 w-2.5 -translate-x-1/2 bg-[linear-gradient(90deg,#b8842a,#f3d98b,#b8842a)] opacity-90" />
+                    <span aria-hidden className="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 bg-[linear-gradient(#b8842a,#f3d98b,#b8842a)] opacity-90" />
+                    {/* gold foil number tag */}
+                    <span className="font-display absolute top-1.5 left-1.5 z-[1] flex size-9 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff3c4,#e9c46a_45%,#a8771f)] text-lg leading-none font-black text-[#3b2412] shadow-[0_2px_6px_rgba(0,0,0,0.5)] sm:size-11 sm:text-2xl">
+                      {n}
+                    </span>
+                    {!can ? (
+                      <span aria-hidden className="absolute inset-0 bg-[linear-gradient(160deg,rgba(255,255,255,0.35),rgba(200,225,255,0.12)_40%,transparent)]" />
+                    ) : null}
+                    {!can ? (
+                      <span aria-hidden className="absolute right-1.5 bottom-1 text-sm opacity-80">
+                        ❄
+                      </span>
+                    ) : null}
+                    {today && n === upTo ? (
+                      <span className="absolute inset-x-0 bottom-1.5 text-center">
+                        <span className="inline-block rounded-full bg-[#10141a]/80 px-2 py-0.5 text-[10px] font-black tracking-wider text-[var(--gold)] uppercase">Open me</span>
+                      </span>
+                    ) : null}
                   </span>
-                )}
-                {today ? (
-                  <span aria-hidden className="absolute -top-2 -right-2 text-2xl drop-shadow">
-                    🎀
-                  </span>
-                ) : null}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+                  {today && n === upTo ? (
+                    <span aria-hidden className="absolute -top-3 left-1/2 z-[2] -translate-x-1/2 text-3xl drop-shadow-[0_3px_4px_rgba(0,0,0,0.5)]">
+                      🎀
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </div>
   );
 }
@@ -288,7 +319,7 @@ function Stage({ gift, onBack, onOpen, next, goNext }: { gift: Gift; onBack: () 
 /* ── Reveals ───────────────────────────────────────────────── */
 function Reveal({ gift, onDone }: { gift: Gift; onDone: () => void }) {
   const R =
-    gift.kind === "game" ? Game : gift.kind === "trivia" ? Trivia : gift.kind === "fortune" ? Fortune : gift.kind === "sweater" ? Sweater : { countup: CountUp, slot: Slot, stamp: Stamp, flip: Flip, scratch: Scratch, unwrap: Unwrap, globe: Globe, burst: Burst }[gift.reveal];
+    gift.kind === "game" ? (gift.game?.skin === "fight" ? SnowFight : Game) : gift.kind === "trivia" ? Trivia : gift.kind === "fortune" ? Fortune : gift.kind === "sweater" ? Sweater : { countup: CountUp, slot: Slot, stamp: Stamp, flip: Flip, scratch: Scratch, unwrap: Unwrap, globe: Globe, burst: Burst }[gift.reveal];
   return (
     <div className="flex w-full flex-col items-center text-center">
       <p className="text-xs font-bold tracking-[0.3em] text-[var(--gold)] uppercase">{gift.tag}</p>
@@ -833,7 +864,7 @@ function Game({ gift, onDone }: RP) {
   const [score, setScore] = useState(0);
   const [left, setLeft] = useState(g.seconds);
   const [best, setBest] = useState<number | null>(null);
-  const bestKey = brand.key(`advent:best:${gift.day}`);
+  const bestKey = brand.key(`advent2:best:${gift.day}`);
   const live = useRef<{ stop: () => void } | null>(null);
   useEffect(() => {
     try {
@@ -957,7 +988,7 @@ function Game({ gift, onDone }: RP) {
 function Trivia({ gift, onDone }: RP) {
   const brand = useBrand();
   const t = gift.trivia!;
-  const key = brand.key(`advent:trivia:${gift.day}`);
+  const key = brand.key(`advent2:trivia:${gift.day}`);
   const root = useRef<HTMLDivElement>(null);
   const [pick, setPick] = useState<number | null>(null);
   useEffect(() => {
@@ -1135,4 +1166,163 @@ function hashStr(s: string) {
   let x = 2166136261;
   for (const ch of s) x = Math.imul(x ^ ch.charCodeAt(0), 16777619) >>> 0;
   return x;
+}
+
+/* ── Snowball fight: the league pops up from snow forts ───── */
+const clock = () => Date.now();
+let floatId = 0;
+type Pop = { who: { id: string; nick: string } | "santa"; key: number; hit: boolean } | null;
+function SnowFight({ gift, onDone }: RP) {
+  const brand = useBrand();
+  const g = gift.game!;
+  const cast = gift.cast ?? [];
+  const bestKey = brand.key(`advent2:best:${gift.day}`);
+  const [forts, setForts] = useState<Pop[]>(() => Array(6).fill(null));
+  const [state, setState] = useState<"ready" | "play" | "over">("ready");
+  const [score, setScore] = useState(0);
+  const [left, setLeft] = useState(g.seconds);
+  const [best, setBest] = useState<number | null>(null);
+  const [top, setTop] = useState<[string, number] | null>(null);
+  const [floats, setFloats] = useState<{ k: number; i: number; text: string; bad: boolean }[]>([]);
+  const hits = useRef(new Map<string, number>());
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const field = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    try {
+      const b = localStorage.getItem(bestKey);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (b) setBest(Number(b));
+    } catch {}
+    onDone();
+    const t = timers.current;
+    return () => t.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
+  const start = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    hits.current = new Map();
+    setScore(0);
+    setFloats([]);
+    setForts(Array(6).fill(null));
+    setState("play");
+    const end = clock() + g.seconds * 1000;
+    let key = 0;
+    const tick = () => {
+      const remain = Math.max(0, Math.ceil((end - clock()) / 1000));
+      setLeft(remain);
+      if (remain <= 0) return finish();
+      later(tick, 250);
+    };
+    const pop = () => {
+      if (clock() >= end) return;
+      const elapsed = 1 - (end - clock()) / (g.seconds * 1000);
+      const up = Math.max(520, (1250 - elapsed * 500) / g.speed);
+      setForts((f) => {
+        const free = f.map((x, i) => (x ? -1 : i)).filter((i) => i >= 0);
+        if (!free.length) return f;
+        const i = free[Math.floor(Math.random() * free.length)];
+        const k = ++key;
+        const who = Math.random() < 0.16 ? "santa" : cast[Math.floor(Math.random() * cast.length)];
+        later(() => setForts((ff) => ff.map((x, j) => (j === i && x?.key === k ? null : x))), up);
+        return f.map((x, j) => (j === i ? { who, key: k, hit: false } : x));
+      });
+      later(pop, Math.max(260, (700 - elapsed * 300) / g.speed));
+    };
+    later(pop, 400);
+    tick();
+  };
+  const finish = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setForts(Array(6).fill(null));
+    setTop([...hits.current].sort((a, b) => b[1] - a[1])[0] ?? null);
+    setState("over");
+    setScore((sc) => {
+      setBest((b) => {
+        const nb = Math.max(b ?? 0, sc);
+        try {
+          localStorage.setItem(bestKey, String(nb));
+        } catch {}
+        return nb;
+      });
+      boom(0.4, Math.min(1.5, 0.4 + sc / 20));
+      return sc;
+    });
+  };
+  const throwAt = (i: number) => {
+    const f = forts[i];
+    if (state !== "play" || !f || f.hit) return;
+    const bad = f.who === "santa";
+    const name = f.who === "santa" ? "Santa" : f.who.nick;
+    if (f.who !== "santa") hits.current.set(f.who.nick, (hits.current.get(f.who.nick) ?? 0) + 1);
+    setScore((sc) => Math.max(0, sc + (bad ? -3 : 1)));
+    setForts((ff) => ff.map((x, j) => (j === i && x ? { ...x, hit: true } : x)));
+    const k = ++floatId;
+    setFloats((fl) => [...fl.slice(-6), { k, i, text: bad ? "Naughty list! -3" : `Got ${name}!`, bad }]);
+    later(() => setFloats((fl) => fl.filter((x) => x.k !== k)), 800);
+    later(() => setForts((ff) => ff.map((x, j) => (j === i && x?.key === f.key ? null : x))), 380);
+    if (bad && field.current && !reduced()) gsap.fromTo(field.current, { x: 0 }, { x: 9, duration: 0.05, repeat: 5, yoyo: true, clearProps: "x" });
+  };
+  return (
+    <div>
+      <div className="mx-auto flex max-w-md items-center justify-between px-1 text-sm font-semibold text-[var(--paper)]">
+        <span>
+          Hits <span className="font-display text-2xl font-black text-[var(--gold)] tabular-nums">{score}</span>
+        </span>
+        <span className="tabular-nums">{state === "play" ? `${left}s` : best !== null ? `Best ${best}` : `${g.seconds}s`}</span>
+      </div>
+      <div ref={field} className="relative mx-auto mt-2 w-full max-w-md touch-manipulation overflow-hidden rounded-2xl border border-white/15 bg-[linear-gradient(#0b1f3a,#173a5e_55%,#dfeef8_56%,#f6fbff)] p-3 pt-6 select-none">
+        <div className="grid grid-cols-3 gap-x-2 gap-y-4">
+          {forts.map((f, i) => (
+            <button key={i} type="button" aria-label={f ? (f.who === "santa" ? "Santa (don't hit)" : `Hit ${f.who.nick}`) : "Empty fort"} onPointerDown={() => throwAt(i)} className="relative h-28 cursor-pointer overflow-hidden sm:h-32">
+              {/* who's popping up */}
+              <span className={`absolute inset-x-0 bottom-6 flex flex-col items-center transition-transform duration-150 ease-out ${f ? "translate-y-0" : "translate-y-[120%]"}`}>
+                {f ? (
+                  f.who === "santa" ? (
+                    <span className="text-5xl leading-none">🎅</span>
+                  ) : (
+                    <span className="relative">
+                      <MgrPhoto id={f.who.id} alt="" width={64} height={64} className="size-16 rounded-full object-cover ring-[3px] ring-white" />
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-xl">🎅</span>
+                    </span>
+                  )
+                ) : null}
+                {f && f.who !== "santa" ? <span className="mt-0.5 max-w-full rounded bg-black/55 px-1 text-[10px] font-bold break-words text-white">{f.who.nick}</span> : null}
+              </span>
+              {f?.hit ? <span aria-hidden className="advent-splat absolute bottom-10 left-1/2 size-16 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#fff_40%,rgba(255,255,255,0.6)_60%,transparent_72%)]" /> : null}
+              {/* the snow fort */}
+              <span aria-hidden className="absolute inset-x-0 bottom-0 h-9 rounded-t-[50%] bg-[radial-gradient(circle_at_50%_0%,#fff,#d7e8f3)] shadow-[inset_0_-6px_10px_rgba(120,160,200,0.35)]" />
+              {floats
+                .filter((x) => x.i === i)
+                .map((x) => (
+                  <span key={x.k} className={`advent-float font-display pointer-events-none absolute inset-x-0 top-1 text-center text-lg font-black break-words ${x.bad ? "text-[#ff6b6b]" : "text-[var(--gold)]"} drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]`}>
+                    {x.text}
+                  </span>
+                ))}
+            </button>
+          ))}
+        </div>
+        {state !== "play" ? (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#06140e]/70 p-6 text-center">
+            {state === "over" ? (
+              <>
+                <p className="font-display text-6xl font-black text-[var(--gold)]">{score}</p>
+                <p className="text-sm text-[var(--paper)]/90">
+                  {top ? `You got ${top[0]} the most (${top[1]} time${top[1] === 1 ? "" : "s"}). ` : ""}
+                  {best !== null && score >= best ? "New best!" : `Best: ${best ?? score}`}
+                </p>
+              </>
+            ) : (
+              <p className="max-w-xs text-sm text-[var(--paper)]/90">{gift.line}</p>
+            )}
+            <button type="button" onClick={start} className="font-display h-12 cursor-pointer rounded-full bg-[var(--gold)] px-7 text-xl font-black text-[#10141a] transition-transform active:scale-95">
+              {state === "over" ? "Rematch" : "Start the fight"}
+            </button>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
 }

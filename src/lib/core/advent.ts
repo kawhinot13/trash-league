@@ -36,9 +36,11 @@ export type Gift = {
   trivia?: { q: string; options: string[]; answer: number; fact: string };
   /** Sweater: the league's teams to knit for. */
   teams?: { id: string; team: string }[];
+  /** Snowball fight: the managers who pop up from the snow forts. */
+  cast?: { id: string; nick: string }[];
 };
 export type Kind = "stat" | "game" | "trivia" | "fortune" | "sweater" | "santa";
-export type Skin = "ornaments" | "snowballs" | "presents" | "stars";
+export type Skin = "ornaments" | "snowballs" | "presents" | "stars" | "fight";
 
 /** "A", "A and B", "A, B and C". */
 const and = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
@@ -482,6 +484,19 @@ export function adventGifts(d: Dataset, start = "lock-in"): Gift[] {
     line: skin === "snowballs" ? "Pop the snowballs before they hit the ground. Don't touch the coal." : `Tap the falling ${skin} to catch them. Don't touch the coal.`,
     game: { skin, seconds, speed },
   });
+  const fight = (seconds: number, speed: number, title: string): Omit<Gift, "day"> =>
+    active.length >= 2
+      ? {
+          kind: "game",
+          reveal: "burst",
+          tag: "Snowball fight",
+          title,
+          big: "❄",
+          line: "The league is hiding behind the snow forts. Peg whoever pops up. Hit Santa and you're on the naughty list.",
+          game: { skin: "fight", seconds, speed },
+          cast: active.map((id) => ({ id, nick: nick(id) })),
+        }
+      : game("snowballs", seconds, speed, "Snowball pop");
   const teams = active.map((id) => ({ id, team: d.league.seasons.at(-1)?.standings.find((r) => r.manager === id)?.team || nick(id) }));
   const sweater = (): Omit<Gift, "day"> =>
     teams.length ? { kind: "sweater", reveal: "unwrap", tag: "Ugly sweater", title: "Knit one for your team", big: "🧶", line: "Pick a team and the elves get knitting. Screenshot it for the group chat.", teams } : trivia();
@@ -493,7 +508,7 @@ export function adventGifts(d: Dataset, start = "lock-in"): Gift[] {
     return { kind: "santa", reveal: "unwrap", tag: "Secret Santa", title: "The draw is in", big: "🎅", line: "Names out of the hat, the whole league. No take-backs.", items };
   };
   const plan: ((day: number) => Omit<Gift, "day">)[] = [
-    () => game("ornaments", 15, 1, "Catch the ornaments"),
+    () => fight(20, 1, "Snowball fight"),
     () => trivia(),
     (n) => stat(2, n),
     (n) => fortune(false, n),
@@ -515,7 +530,7 @@ export function adventGifts(d: Dataset, start = "lock-in"): Gift[] {
     () => trivia(),
     (n) => fortune(false, n),
     (n) => stat(16, n),
-    () => game("ornaments", 20, 1.8, "The final rush"),
+    () => fight(20, 1.6, "The rematch"),
     (n) => stat(23, n),
   ];
   return plan.map((make, i) => ({ day: i + 1, ...make(i + 1) }));
