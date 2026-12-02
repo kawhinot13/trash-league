@@ -23,21 +23,14 @@ export default function WaiversPage({ params }: PageProps<"/l/[leagueId]/waivers
 const Note = ({ children }: { children: React.ReactNode }) => <p className="mx-auto max-w-6xl px-5 text-[var(--muted)] md:px-10">{children}</p>;
 
 async function Wire({ p }: { p: LeaguePage }) {
-  const w = await waivers(p.view.current.leagueId, p.view.sport).catch((e) => (logError("waivers", e), null));
+  const [w, t] = await Promise.all([
+    waivers(p.view.current.leagueId, p.view.sport).catch((e) => (logError("waivers", e), null)),
+    p.view.sport !== "nfl" ? tonight(p.view.current.leagueId, p.view.sport).catch((e) => (logError("tonight", e), null)) : null,
+  ]);
   if (!w) return <Note>Waiver intel is unavailable right now because Sleeper did not respond. Try again in a few minutes.</Note>;
   return (
     <div className="mx-auto max-w-6xl px-5 md:px-10">
-      <WaiverWire players={w.players} week={w.week} />
-    </div>
-  );
-}
-
-async function Tonight({ p }: { p: LeaguePage }) {
-  const t = await tonight(p.view.current.leagueId, p.view.sport).catch((e) => (logError("tonight", e), null));
-  if (!t) return null;
-  return (
-    <div className="mx-auto mb-10 max-w-6xl px-5 md:mb-14 md:px-10">
-      <TonightPickups picks={t.picks} today={t.today} games={t.games} />
+      <WaiverWire players={w.players} week={w.week} tonight={t ? <TonightPickups picks={t.picks} today={t.today} games={t.games} /> : undefined} />
     </div>
   );
 }
@@ -51,16 +44,9 @@ function Page({ p }: { p: LeaguePage }) {
       </Intro>
       <section aria-label="Waiver intel" className="pt-10 pb-14 md:pb-32">
         {inSeason ? (
-          <>
-            {p.view.sport !== "nfl" ? (
-              <Suspense fallback={<Note>Checking tonight&apos;s injury report…</Note>}>
-                <Tonight p={p} />
-              </Suspense>
-            ) : null}
-            <Suspense fallback={<Note>Reading the wire…</Note>}>
-              <Wire p={p} />
-            </Suspense>
-          </>
+          <Suspense fallback={<Note>Reading the wire…</Note>}>
+            <Wire p={p} />
+          </Suspense>
         ) : (
           <Note>The wire opens once the season is underway. Check back after the draft.</Note>
         )}

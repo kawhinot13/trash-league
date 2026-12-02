@@ -200,7 +200,7 @@ Head-to-head data is from Sleeper's weekly scores and is unreliable: always labe
   (average starter lock-in - line), seasons averaged (Trash: 22). In-season trades under `EARLY_WEEKS` (3) weeks old
   are "Too early to call" (`early`). Dataset carries `extras.tradeScale` {even, repl}, so every `tradeCourt(d)` and
   the GM rating use it; copy `tradeRuleVor`. The Trash site keeps its old raw grades (extras.json has no tradeScale).
-- Tonight's pickups (Rafterlore Waivers tab, basketball, above the wire; owner's call 2026-12-02: "guys who step up when
+- Tonight's pickups (Rafterlore Waivers, basketball, a "Tonight" tab next to All/Guards/Forwards/Centers (`WaiverWire tonight` prop; Trash passes none); owner's call 2026-12-02: "guys who step up when
   the starter is out"): `core/tonight.ts` (`tonightPickups`, pure, tests/tonight.test.ts), fetched in `tonight()`
   (live-features: Sleeper only, no database, 15-minute cache). Out = Out/Doubtful, 24+ mpg, 4+ games, played in one of
   the team's last 4 (season-long absences don't count). Per free agent on a team playing tonight: games WITHOUT those

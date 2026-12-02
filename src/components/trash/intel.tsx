@@ -302,9 +302,12 @@ type SortKey =
 export function WaiverWire({
   players,
   week,
+  tonight,
 }: {
   players: Pickup[];
   week: number;
+  /** Rafterlore (basketball): the "Tonight" tab's content (tonight's pickups). Trash passes nothing. */
+  tonight?: React.ReactNode;
 }) {
   // Football: one game a week, no minutes, football positions. Basketball (Trash) unchanged.
   const nfl = useBrand().sport === "nfl";
@@ -432,6 +435,7 @@ export function WaiverWire({
                   ["G", "Guards"],
                   ["F", "Forwards"],
                   ["C", "Centers"],
+                  ...(tonight ? ([["TONIGHT", "Tonight"]] as [string, string][]) : []),
                 ]
           }
         />
@@ -440,6 +444,10 @@ export function WaiverWire({
           {week}.
         </p>
       </div>
+      {pos === "TONIGHT" ? (
+        tonight
+      ) : (
+      <>
       <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[rgba(22,58,44,0.45)]">
         <table className="w-full min-w-[860px] text-left text-sm">
           <thead className="text-[var(--muted)]">
@@ -556,6 +564,9 @@ export function WaiverWire({
           Show all {list.length}
         </button>
       ) : null}
+      </>
+      )}
+      {pos === "TONIGHT" ? null : (
       <Explain title="What each column means">
         <p>
           <strong>Pickup score:</strong>
@@ -596,6 +607,7 @@ export function WaiverWire({
           {nfl ? " whether he plays next week or has a bye." : " games scheduled next week."}
         </p>
       </Explain>
+      )}
     </div>
   );
 }
