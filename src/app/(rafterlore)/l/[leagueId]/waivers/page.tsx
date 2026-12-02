@@ -4,7 +4,8 @@ import { LeagueGate, LeagueLoading } from "@/components/app/gate";
 import { Intro } from "@/components/app/site";
 import { WaiverWire } from "@/components/trash/intel";
 import type { LeaguePage } from "@/lib/app/league-page";
-import { waivers } from "@/lib/app/live-features";
+import { tonight, waivers } from "@/lib/app/live-features";
+import { TonightPickups } from "@/components/trash/tonight";
 import { logError } from "@/lib/app/safe";
 
 export const metadata: Metadata = { title: "Waivers" };
@@ -31,6 +32,16 @@ async function Wire({ p }: { p: LeaguePage }) {
   );
 }
 
+async function Tonight({ p }: { p: LeaguePage }) {
+  const t = await tonight(p.view.current.leagueId, p.view.sport).catch((e) => (logError("tonight", e), null));
+  if (!t) return null;
+  return (
+    <div className="mx-auto mb-10 max-w-6xl px-5 md:mb-14 md:px-10">
+      <TonightPickups picks={t.picks} today={t.today} games={t.games} />
+    </div>
+  );
+}
+
 function Page({ p }: { p: LeaguePage }) {
   const inSeason = p.view.current.status === "in_season";
   return (
@@ -40,9 +51,16 @@ function Page({ p }: { p: LeaguePage }) {
       </Intro>
       <section aria-label="Waiver intel" className="pt-10 pb-14 md:pb-32">
         {inSeason ? (
-          <Suspense fallback={<Note>Reading the wire…</Note>}>
-            <Wire p={p} />
-          </Suspense>
+          <>
+            {p.view.sport !== "nfl" ? (
+              <Suspense fallback={<Note>Checking tonight&apos;s injury report…</Note>}>
+                <Tonight p={p} />
+              </Suspense>
+            ) : null}
+            <Suspense fallback={<Note>Reading the wire…</Note>}>
+              <Wire p={p} />
+            </Suspense>
+          </>
         ) : (
           <Note>The wire opens once the season is underway. Check back after the draft.</Note>
         )}

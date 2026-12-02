@@ -9,6 +9,7 @@ import * as corePower from "@/lib/core/power";
 import * as coreForecast from "@/lib/core/forecast";
 import { healthy, profile } from "@/lib/fo-analysis";
 import * as coreStandings from "@/lib/core/standings";
+import { tonightPickups, type BoxRow } from "@/lib/core/tonight";
 import type { LiveSource } from "@/lib/core/live-source";
 import type { Sport } from "@/lib/core/sport";
 import type { Dataset, Standing } from "@/lib/core/types";
@@ -19,7 +20,7 @@ import type { Dataset, Standing } from "@/lib/core/types";
  * shared throttle; league-independent responses (box scores, projections, trending players) are
  * shared between leagues for a few minutes, so ten leagues don't fetch the same stats ten times.
  */
-const SHARED = /^\/(stats|projections)\/|^\/v1\/players\/(nba|nfl)\/trending|^\/v1\/state\//;
+const SHARED = /^\/(stats|projections|schedule)\/|^\/v1\/players\/(nba|nfl)\/trending|^\/v1\/state\//;
 const memo = new Map<string, { at: number; p: Promise<unknown> }>();
 const get = <T,>(path: string): Promise<T> => {
   if (!SHARED.test(path)) return sleeper<T>(path);
@@ -134,4 +135,53 @@ export async function forecastLive(leagueId: string, d: Dataset, sport: Sport = 
   const line = coreForecast.titleLine(d);
   const f = coreForecast.forecast({ table, lineup, schedule: games, regWeeks, playoffTeams, median: cur.median, recent, line });
   return { ...f, line, done, regWeeks, playoffTeams, recentWeeks: recentWeeks.length };
+}
+
+type StatRow = { player_id: string; date: string | null; team?: string; stats: Record<string, number> | null; player?: { first_name?: string; last_name?: string; fantasy_positions?: string[]; injury_status?: string | null } };
+
+/**
+ * Tonight's pickups (basketball): free agents on teams playing tonight whose regular-minutes teammate is out
+ * (core/tonight.ts). Sleeper's box scores carry a row for every player in every game, sat out or not, with his
+ * current injury status. Straight from Sleeper (no database), refreshed every 15 minutes as injury news lands.
+ */
+export async function tonight(leagueId: string, sport: Sport = "nba") {
+  "use cache: remote";
+  cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
+  if (sport !== "nba") return null;
+  const state = await get<{ week: number; season: string }>(`/v1/state/nba`);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+  const [lg, rosters, schedule, ...weeks] = await Promise.all([
+    get<{ scoring_settings: Record<string, number> }>(`/v1/league/${leagueId}`),
+    get<{ players: string[] | null }[]>(`/v1/league/${leagueId}/rosters`),
+    get<{ date: string; status: string; home?: { team?: string }; away?: { team?: string } }[]>(`/schedule/nba/regular/${state.season}`),
+    ...Array.from({ length: Math.max(1, state.week) }, (_, i) => get<StatRow[] | null>(`/stats/nba/${state.season}/${i + 1}?season_type=regular`).catch(() => null)),
+  ]);
+  const games = new Map<string, string>();
+  for (const g of schedule ?? [])
+    if (g.date === today && g.status !== "complete" && g.home?.team && g.away?.team) {
+      games.set(g.home.team, g.away.team);
+      games.set(g.away.team, g.home.team);
+    }
+  if (!games.size) return { today, games: 0, picks: [] };
+  const sc = lg.scoring_settings ?? {};
+  const fp = (st: Record<string, number>) => Object.entries(sc).reduce((t, [k, w]) => t + (st[k] ?? 0) * w, 0);
+  const rows: BoxRow[] = [];
+  for (const wk of weeks)
+    for (const r of wk ?? []) {
+      if (!r.date || !r.team || r.player_id.startsWith("TEAM")) continue;
+      const st = r.stats ?? {};
+      rows.push({
+        pid: r.player_id,
+        date: r.date,
+        team: r.team,
+        min: st.min ?? 0,
+        fga: st.fga ?? 0,
+        fp: fp(st),
+        inj: r.player?.injury_status ?? null,
+        name: `${r.player?.first_name ?? ""} ${r.player?.last_name ?? ""}`.trim(),
+        pos: r.player?.fantasy_positions?.[0] ?? "",
+      });
+    }
+  const owned = new Set(rosters.flatMap((r) => r.players ?? []));
+  return { today, games: games.size / 2, picks: tonightPickups(rows, games, owned) };
 }

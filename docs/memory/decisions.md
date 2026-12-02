@@ -682,3 +682,10 @@ URLs in here. Add an entry whenever a choice would surprise someone reading the 
   database cost. Rejected: real prizes / Bushy Bucks (would need server writes; play money stays in the market).
 - Advent v2 (same day): owner found the calendar plain and day 1's catch game weak. New wrapped-paper wall, day 1 = snowball
   fight with the league's managers; everyone reset by moving storage to `advent2:*`.
+
+## 2026-12-02: Tonight's pickups (Waivers)
+- Owner: the league wins by grabbing guys who step up when a starter sits. Built from Sleeper's box scores (rows for
+  every game, played or not) + injury status + tonight's schedule; real "without him" splits drive the projection.
+- Filters added after testing on real data: season-long absences (Haliburton, Ingram) aren't new openings; one big game
+  doesn't count as upside; two per team. Rejected: Sleeper's projections (don't react to who's out), a database job
+  (costs Neon compute; this reads Sleeper directly, cached 15 min).
