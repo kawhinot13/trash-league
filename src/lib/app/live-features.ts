@@ -179,7 +179,8 @@ export async function tonight(leagueId: string, sport: Sport = "nba") {
         fp: fp(st),
         inj: r.player?.injury_status ?? null,
         name: `${r.player?.first_name ?? ""} ${r.player?.last_name ?? ""}`.trim(),
-        pos: r.player?.fantasy_positions?.[0] ?? "",
+        pos: r.player?.fantasy_positions ?? [],
+        q1: st.q1_sp ?? 0,
       });
     }
   const owned = new Set(rosters.flatMap((r) => r.players ?? []));

@@ -202,8 +202,12 @@ Head-to-head data is from Sleeper's weekly scores and is unreliable: always labe
   the GM rating use it; copy `tradeRuleVor`. The Trash site keeps its old raw grades (extras.json has no tradeScale).
 - Tonight's pickups (Rafterlore Waivers, basketball, a "Tonight" tab next to All/Guards/Forwards/Centers (`WaiverWire tonight` prop; Trash passes none); owner's call 2026-12-02: "guys who step up when
   the starter is out"): `core/tonight.ts` (`tonightPickups`, pure, tests/tonight.test.ts), fetched in `tonight()`
-  (live-features: Sleeper only, no database, 15-minute cache). Out = Out/Doubtful, 24+ mpg, 4+ games, played in one of
-  the team's last 4 (season-long absences don't count). Per free agent on a team playing tonight: games WITHOUT those
+  (live-features: Sleeper only, no database, 15-minute cache). Out = Out/Doubtful, 24+ mpg, 4+ games, played 2+ of the
+  team's last 6 (long absences don't count). v2 (owner, "Kornet's one big night with Castle out"): POSITIONAL: freed
+  minutes weighted by position overlap (`overlap`: same G/F/C 1, G-F/F-C 0.45, G-C 0.1), summed over everyone out;
+  starts inferred from first-quarter minutes (`START_Q1` 6.5 of 12; Sleeper has no per-game start flag); "next man
+  up" = top-minutes non-starter at the spot (rostered players count); listed only with 2+ "without" games or 10+ freed
+  minutes at his spot and next up / started without them. Per free agent on a team playing tonight: games WITHOUT those
   players, big-minute games (top quarter, 28+), points/shots per minute; minutes = "without" average (2+ games) else
   average + 30% of the freed minutes (capped at his high); projection blended toward the real "without" average
   (n/(n+2)); listed only if it beats his usual night by 10% + 1.5; ranked 70% projection + 30% big-minute average (2+

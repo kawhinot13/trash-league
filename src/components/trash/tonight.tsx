@@ -28,6 +28,11 @@ export function TonightPickups({ picks, today, games }: { picks: TonightPick[]; 
                 <LivePlayerPhoto pid={p.pid} name={p.name} pos={p.pos} width={48} height={48} unoptimized className="size-12 shrink-0 rounded-full bg-[var(--bin-3)] object-cover object-top" />
                 <div className="min-w-0 flex-1">
                   <p className="text-lg leading-tight font-semibold break-words">{p.name}</p>
+                  {p.nextUp || (p.without && p.without.n >= 2 && p.without.starts / p.without.n >= 0.5) ? (
+                    <span className="mt-0.5 mb-0.5 inline-block rounded-full bg-[#7fd49a]/20 px-2 py-0.5 text-[10px] font-black tracking-wider text-[#7fd49a] uppercase">
+                      {p.without && p.without.n >= 2 && p.without.starts / p.without.n >= 0.5 ? "Likely starter" : "Next man up"}
+                    </span>
+                  ) : null}
                   <p className="text-xs text-[var(--muted)]">
                     {p.pos ? `${p.pos} · ` : ""}
                     {p.team} vs {p.opp} · usually {n1(p.season.mpg)} min, {n1(p.season.fp)} pts
@@ -43,7 +48,7 @@ export function TonightPickups({ picks, today, games }: { picks: TonightPick[]; 
                 {p.outs.map((o, k) => (
                   <span key={o.name}>
                     {k ? ", " : ""}
-                    {o.name} <span className="text-[var(--muted)]">({n1(o.mpg)} min a game{o.status !== "Out" ? `, ${o.status.toLowerCase()}` : ""})</span>
+                    {o.name} <span className="text-[var(--muted)]">({o.pos ? `${o.pos}, ` : ""}{n1(o.mpg)} min a game{o.status !== "Out" ? `, ${o.status.toLowerCase()}` : ""})</span>
                   </span>
                 ))}
               </p>
@@ -52,6 +57,7 @@ export function TonightPickups({ picks, today, games }: { picks: TonightPick[]; 
                   <span className="font-semibold">Tonight</span>
                   <span>~{p.projMin} min</span>
                   <span>~{n1(p.projShots)} shots</span>
+                  <span className="text-[var(--muted)]">~{p.freed} min open at his spot</span>
                   <span className="text-[var(--muted)]">best game {n1(p.ceiling)}</span>
                 </li>
                 {p.without ? (
@@ -61,6 +67,7 @@ export function TonightPickups({ picks, today, games }: { picks: TonightPick[]; 
                       ({p.without.n} game{p.without.n === 1 ? "" : "s"}):
                     </span>{" "}
                     {n1(p.without.min)} min, {n1(p.without.fga)} shots, <b>{n1(p.without.fp)} pts</b>
+                    {p.without.starts ? <span className="text-[var(--muted)]"> · started {p.without.starts} of {p.without.n}</span> : null}
                   </li>
                 ) : null}
                 {p.big ? (
@@ -86,12 +93,15 @@ export function TonightPickups({ picks, today, games }: { picks: TonightPick[]; 
       <Explain title="How tonight's pickups work">
         <p>
           For every team playing tonight, a player counts as <b>out</b> when he&apos;s listed Out or Doubtful, normally plays 24+
-          minutes and played in one of the team&apos;s last four games (a season-long injury is already in everyone&apos;s numbers).
+          minutes and played in at least two of the team&apos;s last six games (a long injury is already in everyone&apos;s numbers).
           Questionable players are only flagged as extra upside.
         </p>
         <p>
-          For each free agent on that team: his games this season <b>without</b> those players, his <b>big-minute games</b> (his
-          top quarter, 28+ minutes) and his points per minute. Tonight&apos;s minutes are what he played in the games without them
+          Minutes go to the same position first: a missing guard opens minutes for guards, some for forwards and almost
+          none for centers, and every player out is added up. <b>Next man up</b> is the bench player with the most minutes at
+          that spot; <b>likely starter</b> means he started most of the games without them (a start = 6.5+ minutes of the
+          first quarter). For each free agent: his games this season <b>without</b> those players, his <b>big-minute games</b>
+          (his top quarter, 28+ minutes, two or more) and his points per minute. One big night alone never gets anyone listed. Tonight&apos;s minutes are what he played in the games without them
           (with two or more), otherwise his average plus a share of the freed-up minutes. The projection is his points per
           minute times those minutes, leaning on his real &quot;without&quot; average the more of those games there are.
         </p>
