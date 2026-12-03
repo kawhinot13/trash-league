@@ -64,7 +64,10 @@ export function overlap(a: string[], b: string[]) {
   return w;
 }
 
-export function tonightPickups(rows: BoxRow[], tonight: Map<string, string>, owned: Set<string>, limit = 8): TonightPick[] {
+/** `relaxed`: the "closest calls" for a quiet night: any bump over his usual night, 8+ freed minutes. */
+export function tonightPickups(rows: BoxRow[], tonight: Map<string, string>, owned: Set<string>, limit = 8, relaxed = false): TonightPick[] {
+  const bump = relaxed ? (u: number) => u + 0.5 : (u: number) => u * 1.1 + 1.5;
+  const minFreed = relaxed ? 8 : 10;
   const latest = new Map<string, BoxRow>();
   for (const r of [...rows].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))) latest.set(r.pid, r);
   const games = new Map<string, Map<string, BoxRow>>(); // team|date -> pid -> row
@@ -77,7 +80,12 @@ export function tonightPickups(rows: BoxRow[], tonight: Map<string, string>, own
     }
     games.get(k)!.set(r.pid, r);
   }
-  for (const ds of dates.values()) ds.sort();
+  // Only games that were played: Sleeper lists the week's upcoming games too, with empty rows for everyone,
+  // which would read as "everyone sat out" (owner's report 2026-12-03: the board went blank mid-week).
+  for (const [team, ds] of dates) {
+    const real = ds.filter((d) => [...games.get(`${team}|${d}`)!.values()].some((r) => r.min > 0)).sort();
+    dates.set(team, real);
+  }
   const played = new Map<string, BoxRow[]>();
   for (const r of rows) if (r.min > 0) (played.get(r.pid) ?? played.set(r.pid, []).get(r.pid)!).push(r);
   const mpg = (pid: string) => avg((played.get(pid) ?? []).map((x) => x.min));
@@ -120,7 +128,7 @@ export function tonightPickups(rows: BoxRow[], tonight: Map<string, string>, own
       const woStarts = wo.filter((x) => x.q1 >= START_Q1).length;
       const up = nextUp.has(c.pid);
       // Evidence, not one lucky night: real "without" games, or a clear opening at his spot he's in line for.
-      if (wo.length < 2 && !(freed >= 10 && (up || woStarts > 0))) continue;
+      if (wo.length < 2 && !(freed >= minFreed && (up || woStarts > 0))) continue;
       const sorted = [...g].sort((a, b) => b.min - a.min);
       const cut = Math.max(28, sorted[Math.floor(sorted.length / 4)]?.min ?? 99);
       const bigG = g.filter((x) => x.min >= cut);
@@ -131,7 +139,7 @@ export function tonightPickups(rows: BoxRow[], tonight: Map<string, string>, own
       const woAvg = wo.length >= 2 ? avg(wo.map((x) => x.fp)) : 0;
       if (wo.length >= 2) proj = (wo.length / (wo.length + 2)) * woAvg + (2 / (wo.length + 2)) * proj;
       const usual = avg(g.map((x) => x.fp));
-      if (Math.max(proj, woAvg) < usual * 1.1 + 1.5) continue;
+      if (Math.max(proj, woAvg) < bump(usual)) continue;
       const upside = big.length ? avg(big.map((x) => x.fp)) : proj;
       const likelyStart = up || (wo.length >= 2 && woStarts / wo.length >= 0.5);
       out.push({

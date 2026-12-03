@@ -162,13 +162,13 @@ export async function tonight(leagueId: string, sport: Sport = "nba") {
       games.set(g.home.team, g.away.team);
       games.set(g.away.team, g.home.team);
     }
-  if (!games.size) return { today, games: 0, picks: [] };
+  if (!games.size) return { today, games: 0, picks: [], close: [] };
   const sc = lg.scoring_settings ?? {};
   const fp = (st: Record<string, number>) => Object.entries(sc).reduce((t, [k, w]) => t + (st[k] ?? 0) * w, 0);
   const rows: BoxRow[] = [];
   for (const wk of weeks)
     for (const r of wk ?? []) {
-      if (!r.date || !r.team || r.player_id.startsWith("TEAM")) continue;
+      if (!r.date || !r.team || r.player_id.startsWith("TEAM") || r.player?.fantasy_positions?.includes("TEAM")) continue;
       const st = r.stats ?? {};
       rows.push({
         pid: r.player_id,
@@ -184,5 +184,8 @@ export async function tonight(leagueId: string, sport: Sport = "nba") {
       });
     }
   const owned = new Set(rosters.flatMap((r) => r.players ?? []));
-  return { today, games: games.size / 2, picks: tonightPickups(rows, games, owned) };
+  const picks = tonightPickups(rows, games, owned);
+  // A quiet night: show the closest calls (lower bar, labelled as long shots) instead of an empty card.
+  const close = picks.length ? [] : tonightPickups(rows, games, owned, 3, true);
+  return { today, games: games.size / 2, picks, close };
 }

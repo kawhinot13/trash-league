@@ -45,11 +45,27 @@ describe("tonight's pickups", () => {
     const rows = team().map((r) => (r.pid === "B" ? { ...r, min: 30, fga: 10, fp: 30 } : r));
     expect(tonightPickups(rows, tonight, new Set(["R"]))).toHaveLength(0);
   });
+  it("a small bump misses the list but makes the closest calls", () => {
+    // Without the star he's only a little better (16 vs 14.4 usual): not a pickup, but a long shot.
+    const rows = team().map((r) => (r.pid === "B" && r.min === 32 ? { ...r, min: 20, fga: 6, fp: 16 } : r));
+    expect(tonightPickups(rows, tonight, new Set(["R"]))).toHaveLength(0);
+    expect(tonightPickups(rows, tonight, new Set(["R"]), 3, true).map((p) => p.name)).toEqual(["Bench"]);
+  });
   it("at most two per team", () => {
     const extra = team().flatMap((r) => (r.pid === "B" ? [r, { ...r, pid: "B2", name: "Bench 2" }, { ...r, pid: "B3", name: "Bench 3" }] : [r]));
     expect(tonightPickups(extra, tonight, new Set(["R"]))).toHaveLength(2);
   });
-  it("a season-long absence isn't a new opening", () => {
+  it("upcoming games (empty rows for everyone) don't count as games he sat out", () => {
+    const future = [0, 1, 2, 3, 4, 5].flatMap((k) =>
+      team()
+        .filter((r) => r.date === day(9))
+        .map((r) => ({ ...r, date: `2026-12-${String(k + 10).padStart(2, "0")}`, min: 0, fga: 0, fp: 0, q1: 0 })),
+    );
+    const picks = tonightPickups([...team(), ...future], tonight, new Set(["R"]));
+    expect(picks.map((p) => p.name)).toContain("Bench");
+    expect(picks.find((p) => p.name === "Bench")!.without!.n).toBe(3);
+  });
+    it("a season-long absence isn't a new opening", () => {
     expect(tonightPickups(team({ starRecent: false }), tonight, new Set(["R"]))).toHaveLength(0);
   });
   it("counts doubtful as out, questionable only as upside", () => {

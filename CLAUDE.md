@@ -211,7 +211,10 @@ Head-to-head data is from Sleeper's weekly scores and is unreliable: always labe
   players, big-minute games (top quarter, 28+), points/shots per minute; minutes = "without" average (2+ games) else
   average + 30% of the freed minutes (capped at his high); projection blended toward the real "without" average
   (n/(n+2)); listed only if it beats his usual night by 10% + 1.5; ranked 70% projection + 30% big-minute average (2+
-  games); two per team, eight total. UI `components/trash/tonight.tsx`. Questionable starters shown as upside only.
+  games); two per team, eight total. UI `components/trash/tonight.tsx`. Questionable starters shown as upside only. Only PLAYED games count as team
+  games (Sleeper lists the week's upcoming games with empty rows; reading them as "sat out" blanked the board on
+  2026-12-03). Quiet night: up to 3 "Closest calls" (`relaxed`: any bump, 8+ freed minutes), labelled long shots.
+  Sleeper's whole-team rows (fantasy position TEAM) are skipped.
 - The forecast (Live page, Rafterlore; `core/forecast.ts`, `forecastLive` in live-features, `components/trash/forecast.tsx`):
   title line = lowest official scoring index of any champion (`titleLine`); projection = league ppw x blend of official
   scoring index (+ last 3 proven weeks as form, 25%) and best healthy lineup index (results weight games/(games+5));

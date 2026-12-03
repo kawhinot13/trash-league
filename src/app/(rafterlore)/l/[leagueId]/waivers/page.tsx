@@ -30,7 +30,7 @@ async function Wire({ p }: { p: LeaguePage }) {
   if (!w) return <Note>Waiver intel is unavailable right now because Sleeper did not respond. Try again in a few minutes.</Note>;
   return (
     <div className="mx-auto max-w-6xl px-5 md:px-10">
-      <WaiverWire players={w.players} week={w.week} tonight={t ? <TonightPickups picks={t.picks} today={t.today} games={t.games} /> : undefined} />
+      <WaiverWire players={w.players} week={w.week} tonight={t ? <TonightPickups picks={t.picks} close={t.close} today={t.today} games={t.games} /> : undefined} />
     </div>
   );
 }
